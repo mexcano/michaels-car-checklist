@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Michael's Used Car Checklist</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #001a3a;
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 0 0 100px 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  header {
+    background: linear-gradient(135deg, #002855, #CE1141);
+    padding: 20px 16px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+
+  header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .progress-bar {
+    background: rgba(255,255,255,0.15);
+    border-radius: 10px;
+    height: 8px;
+    margin-top: 10px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    background: #CE1141;
+    height: 100%;
+    border-radius: 10px;
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+
+  .progress-text {
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    margin-top: 4px;
+    text-align: right;
+  }
+
+  .car-info {
+    padding: 12px 16px;
+    background: #002855;
+    border-bottom: 1px solid #003d7a;
+  }
+
+  .car-info input {
+    width: 100%;
+    background: #001a3a;
+    border: 1px solid #4a7ab5;
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: #e2e8f0;
+    font-size: 16px;
+    outline: none;
+  }
+
+  .car-info input:focus {
+    border-color: #CE1141;
+  }
+
+  .car-info input::placeholder {
+    color: #64748b;
+  }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #CE1141;
+    padding: 16px 16px 8px;
+  }
+
+  .checklist {
+    padding: 0 12px;
+  }
+
+  .item {
+    background: #002855;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    border: 1px solid #003d7a;
+    transition: border-color 0.2s;
+  }
+
+  .item.checked {
+    border-color: #CE1141;
+  }
+
+  .item-header {
+    display: flex;
+    align-items: center;
+    padding: 14px;
+    cursor: pointer;
+    gap: 12px;
+    user-select: none;
+  }
+
+  .checkbox {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    border-radius: 8px;
+    border: 2px solid #4a7ab5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    background: transparent;
+  }
+
+  .item.checked .checkbox {
+    background: #CE1141;
+    border-color: #CE1141;
+  }
+
+  .checkbox svg {
+    width: 16px;
+    height: 16px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .item.checked .checkbox svg {
+    opacity: 1;
+  }
+
+  .item-label {
+    flex: 1;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .item.checked .item-label {
+    color: #f0a0b0;
+  }
+
+  .expand-icon {
+    color: #64748b;
+    font-size: 20px;
+    transition: transform 0.3s;
+    min-width: 24px;
+    text-align: center;
+  }
+
+  .item.open .expand-icon {
+    transform: rotate(180deg);
+  }
+
+  .item-detail {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+
+  .item.open .item-detail {
+    max-height: 500px;
+  }
+
+  .detail-content {
+    padding: 0 14px 14px 54px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #94a3b8;
+  }
+
+  .detail-content ul {
+    padding-left: 16px;
+  }
+
+  .detail-content li {
+    margin-bottom: 4px;
+  }
+
+  .flag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-top: 6px;
+  }
+
+  .flag-red {
+    background: rgba(239,68,68,0.15);
+    color: #f87171;
+  }
+
+  .flag-yellow {
+    background: rgba(234,179,8,0.15);
+    color: #facc15;
+  }
+
+  .notes-section {
+    padding: 0 12px 20px;
+  }
+
+  .notes-section textarea {
+    width: 100%;
+    background: #002855;
+    border: 1px solid #003d7a;
+    border-radius: 12px;
+    padding: 14px;
+    color: #e2e8f0;
+    font-size: 15px;
+    min-height: 100px;
+    resize: vertical;
+    outline: none;
+    font-family: inherit;
+  }
+
+  .notes-section textarea:focus {
+    border-color: #CE1141;
+  }
+
+  .bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #002855;
+    border-top: 1px solid #003d7a;
+    padding: 12px 16px;
+    display: flex;
+    gap: 10px;
+    z-index: 100;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .btn-reset {
+    background: #003d7a;
+    color: #e2e8f0;
+  }
+
+  .btn-save {
+    background: linear-gradient(135deg, #002855, #CE1141);
+    color: white;
+  }
+
+  .verdict {
+    text-align: center;
+    padding: 20px 16px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .verdict.good { color: #6eb8ff; }
+  .verdict.warn { color: #fbbf24; }
+  .verdict.bad { color: #f87171; }
+
+  /* status badges */
+  .status-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  .status-ok { background: rgba(52,211,153,0.15); color: #34d399; }
+  .status-concern { background: rgba(251,191,36,0.15); color: #fbbf24; }
+  .status-fail { background: rgba(248,113,113,0.15); color: #f87171; }
+
+  .item-status-row {
+    display: flex;
+    gap: 6px;
+    padding: 0 14px 10px 54px;
+  }
+
+  .status-btn {
+    flex: 1;
+    padding: 8px 4px;
+    border-radius: 8px;
+    border: 1px solid #4a7ab5;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .status-btn.active-ok { background: rgba(52,211,153,0.2); border-color: #34d399; color: #34d399; }
+  .status-btn.active-concern { background: rgba(251,191,36,0.2); border-color: #fbbf24; color: #fbbf24; }
+  .status-btn.active-fail { background: rgba(248,113,113,0.2); border-color: #f87171; color: #f87171; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Michael's Used Car Checklist</h1>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-text" id="progressText">0 / 20 checked</div>
+</header>
+
+<div class="car-info">
+  <input type="text" id="carName" placeholder="Year / Make / Model / Miles (e.g. 2019 Mazda CX-5 68k)">
+</div>
+
+<div id="app"></div>
+
+<div class="notes-section">
+  <div class="section-title">Notes / Asking Price</div>
+  <textarea id="notes" placeholder="Write any notes, asking price, VIN, dealer info..."></textarea>
+</div>
+
+<div class="verdict" id="verdict"></div>
+
+<div class="bottom-bar">
+  <button class="btn btn-reset" onclick="resetAll()">Reset</button>
+  <button class="btn btn-save" onclick="saveChecklist()">Save Summary</button>
+</div>
+
+<script>
+const ITEMS = [
+  {
+    section: "Exterior",
+    items: [
+      {
+        id: "tires",
+        label: "Tires",
+        detail: `<ul>
+          <li>Are all 4 tires the <b>same brand</b>? Mismatched = previous owner cut corners</li>
+          <li>Check <b>tread depth</b> — stick a penny in, Lincoln's head should be partially hidden</li>
+          <li>Wearing on <b>inside or outside edge</b>? = alignment issue or suspension problem</li>
+          <li>Any <b>bulges or cracks</b> in sidewalls?</li>
+        </ul>
+        <div class="flag flag-red">Mismatched or bald tires = negotiation leverage</div>`
+      },
+      {
+        id: "brakes",
+        label: "Brakes",
+        detail: `<ul>
+          <li>Look through the wheel spokes at the <b>brake rotor</b> and <b>pad</b></li>
+          <li>Pad should have at least <b>3-4mm</b> of material — thin = needs replacement soon ($200-600)</li>
+          <li>Rotor should be <b>smooth</b> — grooves or lips on the edge = worn</li>
+          <li>Any <b>blue discoloration</b> on rotors = overheated/warped</li>
+        </ul>
+        <div class="flag flag-yellow">Brake job can cost $200-600+ per axle</div>`
+      },
+      {
+        id: "bodylines",
+        label: "Body Lines & Gaps",
+        detail: `<ul>
+          <li>Stand at each corner and look down the <b>side of the car</b> — panels should be flush</li>
+          <li>Check gaps between <b>hood, doors, trunk/hatch</b> — should be even</li>
+          <li>Uneven gaps = the car has been in an <b>accident and repaired</b></li>
+          <li>Open and close all doors — they should swing freely and latch smoothly</li>
+        </ul>
+        <div class="flag flag-red">Uneven body lines = likely accident history</div>`
+      },
+      {
+        id: "paint",
+        label: "Paint",
+        detail: `<ul>
+          <li>Walk around the car — is the color <b>consistent</b> on every panel?</li>
+          <li>Look at different <b>angles in sunlight</b> — repainted panels look slightly different</li>
+          <li>Check for <b>overspray</b> on rubber seals, trim, or inside door jambs</li>
+          <li>Any <b>bubbling</b> under paint = rust forming underneath</li>
+        </ul>`
+      },
+      {
+        id: "rust",
+        label: "Rust",
+        detail: `<ul>
+          <li>Check <b>wheel wells</b> inside the fender — common rust spot</li>
+          <li>Look under the car at the <b>frame rails</b> and <b>subframe</b></li>
+          <li>Check <b>rocker panels</b> (bottom of doors), <b>trunk floor</b>, and <b>door bottoms</b></li>
+          <li>Surface rust is cosmetic — <b>structural rust</b> (frame, subframe) is a dealbreaker</li>
+        </ul>
+        <div class="flag flag-red">Frame rust = walk away</div>`
+      },
+      {
+        id: "lights",
+        label: "Lights",
+        detail: `<ul>
+          <li>Check <b>headlights</b> (low & high beam), <b>taillights</b>, <b>brake lights</b></li>
+          <li>Test all <b>turn signals</b> (front, side, rear) and <b>hazards</b></li>
+          <li>Check <b>reverse lights</b></li>
+          <li>Are headlight lenses <b>cloudy/yellowed</b>? Easy fix but shows age/neglect</li>
+        </ul>`
+      },
+      {
+        id: "undercar",
+        label: "Under the Car",
+        detail: `<ul>
+          <li>Look for any <b>fresh drips</b> on the ground — oil, coolant, trans fluid</li>
+          <li>Check for <b>rust on frame</b> and structural components</li>
+          <li>Look for hanging or <b>damaged exhaust</b> components</li>
+          <li>Any signs of <b>recent repairs</b> (fresh bolts, new parts mixed with old)?</li>
+        </ul>`
+      }
+    ]
+  },
+  {
+    section: "Interior",
+    items: [
+      {
+        id: "smell",
+        label: "Smell",
+        detail: `<ul>
+          <li><b>Musty/moldy</b> = water leak or flood damage — check under carpets</li>
+          <li><b>Burning</b> smell = engine or electrical issues</li>
+          <li><b>Sweet</b> smell = coolant leak (heater core)</li>
+          <li>Heavy <b>air freshener</b> = might be hiding something</li>
+          <li>Check the <b>trunk carpet</b> for moisture too</li>
+        </ul>
+        <div class="flag flag-red">Musty smell = possible flood damage</div>`
+      },
+      {
+        id: "electronics",
+        label: "Electronics",
+        detail: `<ul>
+          <li>Test all <b>power windows</b> — up and down, all 4</li>
+          <li>Test <b>door locks</b> from driver button and each door</li>
+          <li>Test <b>radio, backup camera, nav</b> if equipped</li>
+          <li>Check all <b>dashboard gauges</b> and warning lights</li>
+          <li>Test <b>key fob</b> — lock, unlock, trunk/hatch</li>
+        </ul>`
+      },
+      {
+        id: "ac",
+        label: "AC / Heat",
+        detail: `<ul>
+          <li>Turn <b>AC to max cold</b> — should blow cold within 30 seconds</li>
+          <li>Turn <b>heat to max</b> — should blow hot once engine is warm</li>
+          <li>Any <b>strange smells</b> from vents? (Mold = evaporator issue)</li>
+          <li>AC compressor repair can cost <b>$500-1500+</b></li>
+        </ul>
+        <div class="flag flag-yellow">AC repair is expensive — make sure it works</div>`
+      }
+    ]
+  },
+  {
+    section: "Under the Hood",
+    items: [
+      {
+        id: "engine",
+        label: "Engine Running",
+        detail: `<ul>
+          <li>Start the engine <b>cold</b> if possible — problems show up on cold start</li>
+          <li>Should idle <b>smoothly</b> — shaking or rough idle = misfire, vacuum leak, or worse</li>
+          <li>Listen for <b>knocking, ticking, or whining</b> sounds</li>
+          <li>Rev it gently — should respond smoothly without hesitation</li>
+        </ul>
+        <div class="flag flag-red">Knocking = major engine issue, walk away</div>`
+      },
+      {
+        id: "leaks",
+        label: "Engine Leaks",
+        detail: `<ul>
+          <li>Look for <b>oil residue</b> around valve cover gasket, oil pan, and front/rear seals</li>
+          <li><b>Rust stains</b> around hose connections = coolant leak</li>
+          <li>Has the engine been <b>steam cleaned</b>? Suspiciously clean engine = hiding leaks</li>
+          <li>Check the <b>ground under the car</b> after it's been sitting</li>
+        </ul>
+        <div class="flag flag-yellow">Steam cleaned engine is suspicious — look harder</div>`
+      },
+      {
+        id: "hoses",
+        label: "Hoses",
+        detail: `<ul>
+          <li>Squeeze the <b>radiator hoses</b> — should be firm, not mushy or rock hard</li>
+          <li>Look for <b>cracks, bulges, or white residue</b> at connections</li>
+          <li>Check <b>heater hoses</b> going to the firewall</li>
+          <li>Old cracked hoses = deferred maintenance</li>
+        </ul>`
+      },
+      {
+        id: "belts",
+        label: "Belts",
+        detail: `<ul>
+          <li>Look for <b>cracks, fraying, or glazing</b> on the serpentine belt</li>
+          <li>Belt should have <b>no more than ½ inch</b> of play</li>
+          <li>Squealing on startup = worn belt or tensioner</li>
+          <li>Ask when the <b>timing belt</b> was last replaced (if applicable — usually every 60-100k miles)</li>
+        </ul>
+        <div class="flag flag-yellow">Timing belt replacement can cost $500-1000</div>`
+      },
+      {
+        id: "battery",
+        label: "Battery",
+        detail: `<ul>
+          <li>Check terminals — <b>white/green crust</b> = corrosion (might have charging issue)</li>
+          <li>Look for the <b>date sticker</b> on the battery — batteries last ~3-5 years</li>
+          <li>Are the terminals <b>tight</b>? Loose = electrical gremlins</li>
+          <li>If battery is very new on an older car — ask <b>why it was replaced</b></li>
+        </ul>`
+      },
+      {
+        id: "fluids",
+        label: "Fluids",
+        detail: `<ul>
+          <li><b>Oil dipstick</b>: should be amber/brown. Black = overdue change. Milky = head gasket!</li>
+          <li><b>Coolant</b>: should be green, orange, or pink. Brown/rusty = neglected</li>
+          <li><b>Transmission fluid</b> (if dipstick exists): should be pinkish-red. Brown/burnt smell = worn trans</li>
+          <li><b>Brake fluid</b>: should be clear/light yellow. Dark = old and needs flush</li>
+        </ul>
+        <div class="flag flag-red">Milky oil = head gasket failure — walk away</div>`
+      }
+    ]
+  },
+  {
+    section: "Test Drive",
+    items: [
+      {
+        id: "transmission",
+        label: "Transmission",
+        detail: `<ul>
+          <li>From park, shift to <b>Drive</b> — should engage <b>immediately and smoothly</b></li>
+          <li>Any <b>clunk, delay, or jerk</b> = transmission issue</li>
+          <li>While driving, shifts should be <b>smooth and barely noticeable</b></li>
+          <li>Try <b>Reverse</b> too — same smooth engagement</li>
+        </ul>
+        <div class="flag flag-red">Transmission rebuild = $2,000-5,000+</div>`
+      },
+      {
+        id: "testdrive",
+        label: "Driving Feel",
+        detail: `<ul>
+          <li>Briefly <b>let go of the steering wheel</b> on a straight road — car should track straight</li>
+          <li>Any <b>vibrations</b> at highway speed? = tire balance, warped rotors, or drivetrain</li>
+          <li>Hit a few <b>bumps</b> — listen for clunks from suspension</li>
+          <li>Test <b>braking from speed</b> — should be smooth, no pulling to one side</li>
+        </ul>`
+      },
+      {
+        id: "suspension",
+        label: "Suspension",
+        detail: `<ul>
+          <li><b>Push down hard</b> on each corner of the car — should bounce once and settle</li>
+          <li>Keeps bouncing = <b>worn shocks/struts</b></li>
+          <li>Listen for <b>clunks or squeaks</b> over bumps during test drive</li>
+          <li>Strut replacement can cost <b>$400-800 per pair</b></li>
+        </ul>`
+      },
+      {
+        id: "steeringboot",
+        label: "Steering Boot",
+        detail: `<ul>
+          <li>Look at the <b>rubber boots</b> on each end of the steering rack (behind front wheels)</li>
+          <li>Should be <b>intact with no tears or cracks</b> — squeeze gently if accessible</li>
+          <li>Any <b>grease leaking</b> from the boot = torn boot, dirt getting in</li>
+          <li>A torn boot lets dirt destroy the <b>steering rack</b> — turns a $50 boot into a $1,500 repair</li>
+          <li>Also check for <b>power steering fluid leaks</b> around the rack</li>
+        </ul>
+        <div class="flag flag-red">Torn steering boot = $1,000-1,500+ if rack is damaged</div>`
+      },
+      {
+        id: "exhaust",
+        label: "Exhaust",
+        detail: `<ul>
+          <li>Have someone rev the engine while you watch the <b>tailpipe</b></li>
+          <li><b>White smoke</b> (not steam) = coolant burning, head gasket issue</li>
+          <li><b>Blue smoke</b> = burning oil, worn rings or valve seals</li>
+          <li><b>Black smoke</b> = running rich, fuel system issue</li>
+          <li>Normal on cold start: a little white vapor (condensation)</li>
+        </ul>
+        <div class="flag flag-red">Blue or white smoke = major engine trouble</div>`
+      }
+    ]
+  }
+];
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('carChecklist');
+    return saved ? JSON.parse(saved) : { checked: {}, statuses: {}, carName: '', notes: '', open: {} };
+  } catch { return { checked: {}, statuses: {}, carName: '', notes: '', open: {} }; }
+}
+
+function saveState() {
+  state.carName = document.getElementById('carName').value;
+  state.notes = document.getElementById('notes').value;
+  localStorage.setItem('carChecklist', JSON.stringify(state));
+}
+
+function render() {
+  const app = document.getElementById('app');
+  let html = '';
+
+  ITEMS.forEach(section => {
+    html += `<div class="section-title">${section.section}</div><div class="checklist">`;
+    section.items.forEach(item => {
+      const isChecked = state.checked[item.id] ? 'checked' : '';
+      const isOpen = state.open[item.id] ? 'open' : '';
+      html += `
+        <div class="item ${isChecked} ${isOpen}" data-id="${item.id}">
+          <div class="item-header">
+            <div class="checkbox" onclick="toggleCheck('${item.id}', event)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <div class="item-label" onclick="toggleOpen('${item.id}')">${item.label}</div>
+            ${state.statuses[item.id] ? `<span class="status-badge status-${state.statuses[item.id]}">${state.statuses[item.id] === 'ok' ? 'OK' : state.statuses[item.id] === 'concern' ? '⚠ Concern' : '✗ Fail'}</span>` : ''}
+            <div class="expand-icon" onclick="toggleOpen('${item.id}')">▾</div>
+          </div>
+          <div class="item-detail">
+            <div class="detail-content">${item.detail}</div>
+            <div class="item-status-row">
+              <button class="status-btn ${state.statuses[item.id]==='ok'?'active-ok':''}" onclick="setStatus('${item.id}','ok')">✓ OK</button>
+              <button class="status-btn ${state.statuses[item.id]==='concern'?'active-concern':''}" onclick="setStatus('${item.id}','concern')">⚠ Concern</button>
+              <button class="status-btn ${state.statuses[item.id]==='fail'?'active-fail':''}" onclick="setStatus('${item.id}','fail')">✗ Fail</button>
+            </div>
+          </div>
+        </div>`;
+    });
+    html += `</div>`;
+  });
+
+  app.innerHTML = html;
+  document.getElementById('carName').value = state.carName || '';
+  document.getElementById('notes').value = state.notes || '';
+  updateProgress();
+}
+
+function toggleCheck(id, e) {
+  e.stopPropagation();
+  state.checked[id] = !state.checked[id];
+  saveState();
+  render();
+}
+
+function toggleOpen(id) {
+  state.open[id] = !state.open[id];
+  saveState();
+  render();
+}
+
+function setStatus(id, status) {
+  if (state.statuses[id] === status) {
+    delete state.statuses[id];
+  } else {
+    state.statuses[id] = status;
+    state.checked[id] = true;
+  }
+  saveState();
+  render();
+}
+
+function updateProgress() {
+  const total = ITEMS.reduce((sum, s) => sum + s.items.length, 0);
+  const checked = Object.values(state.checked).filter(Boolean).length;
+  const pct = Math.round((checked / total) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${checked} / ${total} checked`;
+
+  const verdict = document.getElementById('verdict');
+  if (checked === total) {
+    const fails = Object.values(state.statuses).filter(s => s === 'fail').length;
+    const concerns = Object.values(state.statuses).filter(s => s === 'concern').length;
+    if (fails > 0) {
+      verdict.className = 'verdict bad';
+      verdict.textContent = `⚠ ${fails} issue(s) found — proceed with caution`;
+    } else if (concerns > 0) {
+      verdict.className = 'verdict warn';
+      verdict.textContent = `${concerns} concern(s) — negotiate or get inspected`;
+    } else {
+      verdict.className = 'verdict good';
+      verdict.textContent = '✓ All checks passed — looking good!';
+    }
+  } else {
+    verdict.textContent = '';
+  }
+}
+
+function resetAll() {
+  if (confirm('Reset all checks? This cannot be undone.')) {
+    state = { checked: {}, statuses: {}, carName: '', notes: '', open: {} };
+    localStorage.removeItem('carChecklist');
+    render();
+  }
+}
+
+function saveChecklist() {
+  const carName = document.getElementById('carName').value || 'Unknown Car';
+  const notes = document.getElementById('notes').value;
+  const total = ITEMS.reduce((sum, s) => sum + s.items.length, 0);
+  const checked = Object.values(state.checked).filter(Boolean).length;
+
+  let text = `USED CAR INSPECTION: ${carName}\n`;
+  text += `Date: ${new Date().toLocaleDateString()}\n`;
+  text += `Progress: ${checked}/${total} items checked\n`;
+  text += `${'='.repeat(40)}\n\n`;
+
+  ITEMS.forEach(section => {
+    text += `--- ${section.section.toUpperCase()} ---\n`;
+    section.items.forEach(item => {
+      const check = state.checked[item.id] ? '✓' : '○';
+      const status = state.statuses[item.id] || '-';
+      const statusLabel = status === 'ok' ? 'OK' : status === 'concern' ? 'CONCERN' : status === 'fail' ? 'FAIL' : '';
+      text += `${check} ${item.label} ${statusLabel ? `[${statusLabel}]` : ''}\n`;
+    });
+    text += '\n';
+  });
+
+  if (notes) {
+    text += `--- NOTES ---\n${notes}\n`;
+  }
+
+  // Share or copy
+  if (navigator.share) {
+    navigator.share({ title: `Car Inspection: ${carName}`, text: text });
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => alert('Summary copied to clipboard!'));
+  } else {
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    alert('Summary copied to clipboard!');
+  }
+}
+
+// Auto-save on input
+document.getElementById('carName').addEventListener('input', saveState);
+document.getElementById('notes').addEventListener('input', saveState);
+
+render();
+</script>
+</body>
+</html>
